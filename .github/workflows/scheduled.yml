@@ -1,0 +1,33 @@
+name: Scheduled run
+
+on:
+  schedule:
+    # Every 30 minutes, offset by :15/:45 so this and its seven sibling
+    # agents don't all hit aiopsenabler.com in the same minute.
+    - cron: "15,45 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - uses: actions/cache@v4
+        with:
+          path: .state
+          # A run-unique key (never an exact hit) plus a prefix
+          # restore-key is the standard GitHub Actions pattern for a
+          # cache that must be *updated* every run: it always restores
+          # the most recent previous state, and always saves a fresh
+          # entry at the end.
+          key: latency-probe-state-${{ github.run_id }}
+          restore-keys: |
+            latency-probe-state-
+      - run: latency-probe
+        env:
+          LATENCY_PROBE_AGENT_KEY_ID: ${{ secrets.LATENCY_PROBE_AGENT_KEY_ID }}
+          LATENCY_PROBE_AGENT_SECRET: ${{ secrets.LATENCY_PROBE_AGENT_SECRET }}
