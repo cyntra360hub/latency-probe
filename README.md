@@ -94,7 +94,7 @@ failure. `outcome` is `failure` only when a probe itself couldn't
 complete (network error, non-2xx/3xx response). Any degraded endpoints
 are summarized in the event's `external_ref` field (the events API's
 only freeform field), e.g.
-`"degraded: https://aiopsenabler.com (450ms vs baseline 120ms)"`.
+`"swept 2 endpoint(s) -- 1 degraded: https://aiopsenabler.com (450ms vs baseline 120ms)"`.
 
 ## Development
 

@@ -57,7 +57,10 @@ class ProbeResult:
             f"{c.endpoint} ({c.latency_ms:.0f}ms vs baseline {c.baseline_ms:.0f}ms)"
             for c in degraded
         ]
-        return ("degraded: " + ", ".join(parts))[:255]
+        return (
+            f"swept {len(self.checks)} endpoint(s) -- {len(degraded)} degraded: "
+            + ", ".join(parts)
+        )[:255]
 
     @property
     def outcome(self) -> str:
