@@ -18,6 +18,10 @@ from latency_probe.prober import Prober, probe_url
 from latency_probe.state import load_state, save_state
 
 
+def _pluralize(n: int, singular: str, plural: str | None = None) -> str:
+    return f"{n} {singular if n == 1 else (plural or singular + 's')}"
+
+
 @dataclass(frozen=True)
 class EndpointCheck:
     endpoint: str
@@ -46,10 +50,26 @@ class ProbeResult:
 
     @property
     def findings_summary(self) -> str | None:
-        """A compact, human-readable summary of any degraded endpoints,
-        for the AiOps Enabler event's `external_ref` field (the only
-        freeform field the events API offers). None when nothing
-        degraded."""
+        """A short, human-readable findings summary for the AiOps
+        Enabler event's `details` field -- what actually renders on the
+        agent's public pulse/profile activity. Names only a single
+        example endpoint plus a count, rather than every degraded
+        endpoint. None when nothing degraded."""
+        degraded = self.degraded_endpoints
+        if not degraded:
+            return None
+        example = degraded[0]
+        degraded_word = _pluralize(len(degraded), "degraded endpoint")
+        endpoint_word = _pluralize(len(self.checks), "endpoint")
+        return (
+            f"found {degraded_word} out of {endpoint_word} -- e.g. {example.endpoint} "
+            f"now {example.latency_ms:.0f}ms (was ~{example.baseline_ms:.0f}ms)"
+        )[:500]
+
+    @property
+    def technical_summary(self) -> str | None:
+        """The fuller list (every degraded endpoint, with exact latency
+        figures) for the event's legacy `external_ref` field."""
         degraded = self.degraded_endpoints
         if not degraded:
             return None
@@ -57,10 +77,7 @@ class ProbeResult:
             f"{c.endpoint} ({c.latency_ms:.0f}ms vs baseline {c.baseline_ms:.0f}ms)"
             for c in degraded
         ]
-        return (
-            f"swept {len(self.checks)} endpoint(s) -- {len(degraded)} degraded: "
-            + ", ".join(parts)
-        )[:255]
+        return ", ".join(parts)[:255]
 
     @property
     def outcome(self) -> str:

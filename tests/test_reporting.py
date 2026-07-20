@@ -49,13 +49,16 @@ def test_report_enabled_sends_started_then_completed():
     assert kinds == ["task_started", "task_completed"]
 
 
-def test_degradation_found_is_success_with_external_ref():
+def test_degradation_found_is_success_with_details_and_external_ref():
     poster = _FakePoster()
     config = Config(report_enabled=True, agent_key_id="ak_test", agent_secret="s3cret")
     report_run(config, _result(degraded=True), poster=poster)
     second_body = json.loads(poster.calls[1][1])
     assert second_body["outcome"] == "success"
-    assert "degraded: https://example.test" in second_body["external_ref"]
+    assert second_body["details"] == (
+        "found 1 degraded endpoint out of 1 endpoint -- e.g. https://example.test now 250ms (was ~100ms)"
+    )
+    assert second_body["external_ref"] == "https://example.test (250ms vs baseline 100ms)"
 
 
 def test_probe_error_is_failure_without_external_ref():

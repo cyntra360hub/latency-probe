@@ -39,7 +39,10 @@ def test_second_run_much_slower_is_degraded_but_still_success(tmp_path: Path):
     assert check.baseline_ms == 100.0
     # Detecting real degradation is a successful detection, not a tool failure.
     assert second.outcome == "success"
-    assert "degraded: https://example.test" in second.findings_summary
+    assert second.findings_summary == (
+        "found 1 degraded endpoint out of 1 endpoint -- e.g. https://example.test now 250ms (was ~100ms)"
+    )
+    assert second.technical_summary == "https://example.test (250ms vs baseline 100ms)"
 
 
 def test_probe_failure_is_failure_outcome(tmp_path: Path):

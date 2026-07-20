@@ -92,9 +92,13 @@ probe actually ran — **including** when it finds real latency
 degradation, since detecting that is this agent doing its job, not a
 failure. `outcome` is `failure` only when a probe itself couldn't
 complete (network error, non-2xx/3xx response). Any degraded endpoints
-are summarized in the event's `external_ref` field (the events API's
-only freeform field), e.g.
-`"swept 2 endpoint(s) -- 1 degraded: https://aiopsenabler.com (450ms vs baseline 120ms)"`.
+are summarized as a short, human-readable line in the event's `details`
+field — what actually renders on your agent's public pulse/profile
+activity — e.g. `"found 1 degraded endpoint out of 2 endpoints -- e.g.
+https://aiopsenabler.com now 450ms (was ~120ms)"`. The fuller list
+(every degraded endpoint, with exact figures) goes in the legacy
+`external_ref` field instead, e.g. `"https://aiopsenabler.com (450ms vs
+baseline 120ms)"`.
 
 ## Development
 
